@@ -1,4 +1,4 @@
-# Rapport d'évaluation — sous-ensemble reduit, apres correction du prompt
+# Rapport d'évaluation - sous-ensemble reduit, apres correction du prompt
 
 Généré le 2026-09-23 22:50. Modèle évalué : `nvidia/nemotron-3-super-120b-a12b:free`. Modèle juge : `nvidia/nemotron-3-ultra-550b-a55b:free`.
 

@@ -1,18 +1,18 @@
-# Détection AML — scoring de risque sur transactions bancaires
+# Détection AML - scoring de risque sur transactions bancaires
 
 [![CI](https://github.com/akbrejnev200-rgb/Data-Science/actions/workflows/aml-ci.yml/badge.svg)](https://github.com/akbrejnev200-rgb/Data-Science/actions/workflows/aml-ci.yml)
 [![CD](https://github.com/akbrejnev200-rgb/Data-Science/actions/workflows/aml-cd.yml/badge.svg)](https://github.com/akbrejnev200-rgb/Data-Science/actions/workflows/aml-cd.yml)
 
 Pipeline de détection de blanchiment d'argent (AML) construit sur Google Cloud
 Platform, combinant détection d'anomalies non supervisée et scoring de risque
-supervisé, avec calibration de seuil orientée métier — et son déploiement
+supervisé, avec calibration de seuil orientée métier - et son déploiement
 complet en MLOps sur Vertex AI (entraînement conteneurisé, pipeline avec
 enregistrement conditionnel, Model Registry, app de scoring sur Cloud Run).
 
 **Démo en ligne :** https://aml-suspect-scoring-demo-69646548838.us-central1.run.app
-(scale-to-zero — la première requête peut prendre quelques secondes)
+(scale-to-zero - la première requête peut prendre quelques secondes)
 
-**[Model Card →](MODEL_CARD.md)** — usage prévu, données, métriques, limites
+**[Model Card →](MODEL_CARD.md)** - usage prévu, données, métriques, limites
 et considérations éthiques du modèle déployé. À lire avant toute décision
 d'usage.
 
@@ -27,7 +27,7 @@ risque par compte, en s'appuyant sur le dataset Kaggle [« IBM Transactions for
 Anti Money Laundering (AML) »](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml)
 (transactions synthétiques générées par le simulateur multi-agents
 [AMLSim](https://github.com/IBM/AMLSim), largement utilisé dans la
-littérature académique sur la détection AML et le graph learning) — variante
+littérature académique sur la détection AML et le graph learning) - variante
 `LI-Small`, délibérément la plus déséquilibrée des variantes disponibles.
 
 ## Approche technique
@@ -60,31 +60,31 @@ BigQuery (features)
 │         └─ non → rapport   │           │
 └───────────────────────────┘            │
                                           ▼
-                              Cloud Run — app de scoring (FastAPI)
+                              Cloud Run - app de scoring (FastAPI)
 ```
 
 - **train** tourne dans l'image `trainer` (Custom Training Job ou composant de
   pipeline), publie modèle + métriques sur GCS
 - **register** n'enregistre une nouvelle version que si le modèle dépasse un
-  seuil d'AUC-PR — garde-fou contre la régression silencieuse
+  seuil d'AUC-PR - garde-fou contre la régression silencieuse
 - L'**app de démo** charge la version enregistrée depuis GCS au démarrage :
   code et modèle sont déployés indépendamment
 
 ## CI/CD
 
 Deux workflows GitHub Actions, déclenchés uniquement quand ce dossier change
-(le repo est un monorepo — voir note plus bas), sans aucune clé/secret stocké :
+(le repo est un monorepo - voir note plus bas), sans aucune clé/secret stocké :
 
 - **CI** (`aml-ci.yml`) : sur chaque push/PR → lint (`ruff`) + tests (`pytest`)
 - **CD** (`aml-cd.yml`) : sur push vers `main` (code de `serving/` ou `src/`) →
   rebuild l'image de démo, redéploie Cloud Run, puis **vérifie que `/health`
   répond réellement** (un déploiement "réussi" ne garantit pas qu'une app qui
-  plante au démarrage soit détectée — ce smoke test, si)
+  plante au démarrage soit détectée - ce smoke test, si)
 
 L'authentification GCP se fait par **Workload Identity Federation** : GitHub
 prouve son identité via OIDC, Google échange ça contre un jeton court terme
 pour un compte de service dédié (`github-deployer`, droits limités au build/
-déploiement — pas les droits larges du compte utilisé pour l'entraînement).
+déploiement - pas les droits larges du compte utilisé pour l'entraînement).
 Aucune clé de compte de service à faire fuiter.
 
 ## Architecture du projet
@@ -164,7 +164,7 @@ bash serving/deploy.sh
 ```
 
 La configuration (projet GCP, région, dataset BigQuery, rappel cible…) se surcharge
-par variables d'environnement `AML_*` — voir `src/aml_detection/config.py`.
+par variables d'environnement `AML_*` - voir `src/aml_detection/config.py`.
 
 ## Méthodologie
 

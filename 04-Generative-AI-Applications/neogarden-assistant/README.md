@@ -184,7 +184,7 @@ Outillage dans [`evaluation/`](evaluation/) (`evaluate.py`) : retrieval (le bon 
 
 Le seul échec (« Puis-je payer en plusieurs fois ? ») correspond à une limite déjà documentée dans [`LIMITES_RAG_EXEMPLES.md`](LIMITES_RAG_EXEMPLES.md) : l'information existe, mais son chunk est dilué par du texte voisin sur un autre sujet. Détail question par question : [`evaluation/rapport.md`](evaluation/rapport.md).
 
-**Expérience de prompt** (avant/après le correctif des règles 3 et 4 collées, voir [Limites connues](#limites-connues)), mesurée séparément sur un sous-ensemble de 6 questions représentatives, par prudence sur le quota gratuit d'OpenRouter (50 requêtes/jour pour tout le compte, pas par modèle) : même score avant et après (5/6), l'échec restant portant sur une question qui croise deux sources — sans rapport avec le bug corrigé. Détail : [`evaluation/rapport_reduit_avant.md`](evaluation/rapport_reduit_avant.md) et [`rapport_reduit_apres.md`](evaluation/rapport_reduit_apres.md).
+**Expérience de prompt** (avant/après le correctif des règles 3 et 4 collées, voir [Limites connues](#limites-connues)), mesurée séparément sur un sous-ensemble de 6 questions représentatives, par prudence sur le quota gratuit d'OpenRouter (50 requêtes/jour pour tout le compte, pas par modèle) : même score avant et après (5/6), l'échec restant portant sur une question qui croise deux sources - sans rapport avec le bug corrigé. Détail : [`evaluation/rapport_reduit_avant.md`](evaluation/rapport_reduit_avant.md) et [`rapport_reduit_apres.md`](evaluation/rapport_reduit_apres.md).
 
 ## Feuille de route
 
@@ -192,11 +192,11 @@ Le détail est dans [`docs/PLAN.md`](docs/PLAN.md). Une branche et une revue par
 
 | Phase | Contenu | État |
 |---|---|---|
-| 1 | Hygiène du dépôt : `.env.example`, `.gitignore`, configuration centralisée | ✅ |
-| 2 | Découpage en modules, index persistant, erreurs précises | ✅ |
-| 3 | Qualité : versions figées, Ruff, pre-commit | ✅ |
-| 4 | Tests unitaires (sans appel à l'API) | ✅ |
-| 5 | Évaluation : retrieval et génération, LLM-as-a-judge | ✅ |
-| 5bis | Garde-fous, mesurés avec l'évaluation | ✅ |
-| 6 | Intégration continue (GitHub Actions) | ✅ |
-| 7 | Documentation finale et résultats chiffrés | ✅ |
+| 1 | Hygiène du dépôt : `.env.example`, `.gitignore`, configuration centralisée | Fait |
+| 2 | Découpage en modules, index persistant, erreurs précises | Fait |
+| 3 | Qualité : versions figées, Ruff, pre-commit | Fait |
+| 4 | Tests unitaires (sans appel à l'API) | Fait |
+| 5 | Évaluation : retrieval et génération, LLM-as-a-judge | Fait |
+| 5bis | Garde-fous, mesurés avec l'évaluation | Fait |
+| 6 | Intégration continue (GitHub Actions) | Fait |
+| 7 | Documentation finale et résultats chiffrés | Fait |

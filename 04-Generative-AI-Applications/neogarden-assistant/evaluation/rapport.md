@@ -1,4 +1,4 @@
-# Rapport d'évaluation — evaluation complete (20 questions, garde-fous actifs)
+# Rapport d'évaluation - evaluation complete (20 questions, garde-fous actifs)
 
 Généré le 2026-09-24 21:20. Modèle évalué : `nvidia/nemotron-3-super-120b-a12b:free`. Modèle juge : `nvidia/nemotron-3-ultra-550b-a55b:free`.
 

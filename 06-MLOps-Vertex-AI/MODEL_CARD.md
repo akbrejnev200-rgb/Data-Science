@@ -1,4 +1,4 @@
-# Model Card — aml-suspect-scoring
+# Model Card - aml-suspect-scoring
 
 Documentation du modèle au sens des recommandations de gouvernance ML (inspirée
 du format [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993)
@@ -26,7 +26,7 @@ pipeline MLOps (entraînement conteneurisé, orchestration, Model Registry,
 serving, CI/CD) sur un cas d'usage AML. Le score produit illustre une
 **priorisation d'alertes pour revue humaine**, pas une décision automatisée.
 
-**Hors périmètre — à ne pas faire** :
+**Hors périmètre - à ne pas faire** :
 - Déploiement en production sur des données bancaires réelles
 - Toute décision réglementaire, légale ou de blocage de compte fondée
   uniquement sur ce score
@@ -36,22 +36,22 @@ serving, CI/CD) sur un cas d'usage AML. Le score produit illustre une
 
 - **Source** : dataset Kaggle [« IBM Transactions for Anti Money Laundering
   (AML) »](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml)
-  (Erik Altman / IBM Research) — transactions synthétiques générées par le
+  (Erik Altman / IBM Research) - transactions synthétiques générées par le
   simulateur multi-agents [AMLSim](https://github.com/IBM/AMLSim), aucune
   donnée personnelle ou bancaire réelle.
-- **Variante utilisée** : `LI-Small` (*Low Illicit ratio*) — choisie
+- **Variante utilisée** : `LI-Small` (*Low Illicit ratio*) - choisie
   délibérément comme la plus déséquilibrée des variantes disponibles
   (HI/LI × Small/Medium/Large), la plus proche d'un contexte réel où la
   fraude est rare.
 - **Feature engineering** : agrégation par compte (montants, diversité des
-  contreparties et devises, vélocité temporelle, réciprocité des échanges —
+  contreparties et devises, vélocité temporelle, réciprocité des échanges -
   voir `feature_engineering_graph.sql`), 19 features numériques.
-- **Volume** : 705 907 comptes, dont 5 304 étiquetés suspects (**0,75 %**) —
+- **Volume** : 705 907 comptes, dont 5 304 étiquetés suspects (**0,75 %**) -
   déséquilibre représentatif du sujet (la fraude réelle est rare).
 - **Split** : stratifié 70 / 15 / 15 (train / validation / test), le jeu de
   test n'est utilisé qu'une seule fois, en toute fin de pipeline.
 - **Biais connu des données** : les schémas de blanchiment sont *simulés*
-  selon des règles connues des concepteurs du dataset — un modèle qui
+  selon des règles connues des concepteurs du dataset - un modèle qui
   performe bien ici n'est **pas** une garantie de performance sur des
   techniques réelles, potentiellement plus subtiles ou adversariales.
 
@@ -67,7 +67,7 @@ serving, CI/CD) sur un cas d'usage AML. Le score produit illustre une
 | Précision (test) | 5,2 % |
 
 Sur l'ensemble des 705 907 comptes (scoring par lots) : **48 260 signalés
-suspects (6,8 %)**, avec la même précision d'environ 5 % — soit ~19 fausses
+suspects (6,8 %)**, avec la même précision d'environ 5 % - soit ~19 fausses
 alertes pour 1 vrai cas retrouvé.
 
 ## Considérations éthiques et limites
@@ -77,7 +77,7 @@ alertes pour 1 vrai cas retrouvé.
   exhaustive impraticable sans triage humain supplémentaire.
 - **Faux négatifs.** Le modèle ne retrouve que ~48 % des cas suspects du jeu
   de test. En contexte réel, un faux négatif AML a des conséquences bien plus
-  graves qu'un faux positif — c'est pourquoi le seuil est calibré pour
+  graves qu'un faux positif - c'est pourquoi le seuil est calibré pour
   favoriser le rappel (voir Méthodologie du README), mais 48 % reste
   insuffisant pour un déploiement réel.
 - **Biais indirect.** Aucune feature démographique n'est utilisée
@@ -86,7 +86,7 @@ alertes pour 1 vrai cas retrouvé.
   corréler avec la taille ou le secteur d'activité d'un compte (ex. comptes
   professionnels vs particuliers), sans que cela ait été audité ici.
 - **Dérive non surveillée.** Aucun monitoring de dérive (data/concept drift)
-  n'est en place sur le modèle déployé — à ajouter avant tout usage prolongé
+  n'est en place sur le modèle déployé - à ajouter avant tout usage prolongé
   (Vertex AI Model Monitoring, piste d'évolution).
 - **Origine synthétique.** Voir biais des données ci-dessus : le principal
   facteur limitant la validité du modèle hors de ce projet.
@@ -95,11 +95,11 @@ alertes pour 1 vrai cas retrouvé.
 
 1. **Ne jamais utiliser seul** : ce score doit alimenter une revue humaine,
    pas remplacer une décision de conformité.
-2. **Réentraîner régulièrement** — le pipeline (`pipelines/run_pipeline.py`)
+2. **Réentraîner régulièrement** - le pipeline (`pipelines/run_pipeline.py`)
    n'enregistre une nouvelle version que si elle dépasse le seuil d'AUC-PR
    (0,08), garde-fou contre une régression silencieuse.
 3. **Prochaine piste d'amélioration prioritaire** : intégrer des features de
-   structure du graphe de transactions (chaînes, cycles, communautés) —
+   structure du graphe de transactions (chaînes, cycles, communautés) -
    `feature_engineering_graph.sql` pose déjà les bases côté SQL. Les features
    actuelles (agrégats par compte) plafonnent la précision quel que soit le
    seuil retenu ou l'algorithme choisi.

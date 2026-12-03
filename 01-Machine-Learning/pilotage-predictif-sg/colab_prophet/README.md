@@ -1,4 +1,4 @@
-# Bloc 3A sur Google Colab — Prophet
+# Bloc 3A sur Google Colab - Prophet
 
 Prophet plante systematiquement sur l'environnement Windows local (binaire
 Stan precompile incompatible, cf. `models/model_volumes.pkl` et le rapport
