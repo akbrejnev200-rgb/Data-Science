@@ -1,22 +1,22 @@
-# Exemples concrets de limites du RAG naïf — NeoGarden
+# Exemples concrets de limites du RAG naïf - NeoGarden
 
 Deux cas observés en testant l'app ce soir, utiles pour illustrer concrètement
 les limites listées dans le README plutôt que de les citer abstraitement.
 
 ---
 
-## Exemple 1 — Paiement en 3 fois (chunk dilué par du texte voisin)
+## Exemple 1 - Paiement en 3 fois (chunk dilué par du texte voisin)
 
 **Question testée :** "peux-t-on payer en plusieurs fois ?"
 **Réponse obtenue :** le bot dit ne pas savoir.
-**Réalité :** l'info existe bel et bien, dans `NeoGarden_CGU.docx`, Article 7 — Paiement :
+**Réalité :** l'info existe bel et bien, dans `NeoGarden_CGU.docx`, Article 7 - Paiement :
 
 > « Le paiement en trois fois sans frais est proposé pour les paniers compris
 > entre 150 et 2 000 euros. »
 
 **Pourquoi ça rate :** ce paragraphe est court (~320 caractères). Avec
 `chunk_size=1000`, le splitter le fusionne dans le même chunk que la fin de
-l'Article 6 et le début de l'Article 8 — Livraison (« France métropolitaine,
+l'Article 6 et le début de l'Article 8 - Livraison (« France métropolitaine,
 Corse, DOM, Belgique... »), un texte quasi identique à celui présent dans
 plusieurs autres chunks (FAQ, catalogue). Ce contenu voisin « dilue » le
 vecteur du chunk vers le thème livraison plutôt que paiement. Avec `k=4` fixe,
@@ -28,7 +28,7 @@ n°2 (chunking à 1000/150, choisi sans mesure).
 
 ---
 
-## Exemple 2 — Sensibilité à la formulation de la question
+## Exemple 2 - Sensibilité à la formulation de la question
 
 **Question A :** « connais-tu les frais de port en France ? »
 → Réponse correcte et complète : 4,90 € (standard, gratuit dès 59 €), 9,90 €

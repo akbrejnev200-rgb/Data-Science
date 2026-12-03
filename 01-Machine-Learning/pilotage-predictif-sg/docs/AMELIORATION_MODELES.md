@@ -1,4 +1,4 @@
-# Amélioration des modèles — comparaison avant / après
+# Amélioration des modèles - comparaison avant / après
 
 ## Méthodologie
 
@@ -15,13 +15,13 @@ Cette comparaison porte donc uniquement sur l'apport de la méthodologie
 (recherche d'hyperparamètres, nouvelles features, ajustement de seuil), pas
 sur l'apport de la migration CSV → PostgreSQL elle-même (les fichiers CSV de
 l'ancien pipeline Colab n'étaient pas disponibles pour une comparaison
-directe — cf. README, catégorie B).
+directe - cf. README, catégorie B).
 
 ---
 
-## Bloc 3A — Prévision des volumes (Prophet / SARIMA / XGBoost / Ensemble)
+## Bloc 3A - Prévision des volumes (Prophet / SARIMA / XGBoost / Ensemble)
 
-### Etape 1 — recherche d'ordre SARIMA (vs config fixe du notebook original)
+### Etape 1 - recherche d'ordre SARIMA (vs config fixe du notebook original)
 
 | Configuration | Ordre | MAE (test) | RMSE (test) | MAPE (test) |
 |---|---|---:|---:|---:|
@@ -29,7 +29,7 @@ directe — cf. README, catégorie B).
 | Après (recherche sur validation) | (1,1,2)(1,1,1,7) | 1019.1 | 1319.8 | 19.1% |
 | Gain | | −10.3% | −2.2% | −5.5 points |
 
-### Etape 2 — regresseurs exogenes calendaires (SARIMA univarié -> SARIMAX)
+### Etape 2 - regresseurs exogenes calendaires (SARIMA univarié -> SARIMAX)
 
 La version univariée (aucune information calendaire) restait à un MAPE de
 19.1%, jugé trop élevé pour un usage opérationnel bancaire. Ajout de
@@ -42,7 +42,7 @@ régresseurs exogènes (`est_fin_de_mois`, `est_fin_trimestre`, `est_lundi`,
 | SARIMA + régresseurs exogènes | 667.4 | 837.3 | 13.0% |
 | Gain | −34.5% | −36.6% | −6.1 points |
 
-### Etape 3 — troisième candidat XGBoost + Ensemble
+### Etape 3 - troisième candidat XGBoost + Ensemble
 
 Un candidat XGBoost (features de lag : `volume_lag_1j/7j/14j/30j`,
 `volume_moy_7j`, variables calendaires) a été ajouté, plus un Ensemble
@@ -58,7 +58,7 @@ Un candidat XGBoost (features de lag : `volume_lag_1j/7j/14j/30j`,
 Une pondération "optimisée" sur validation (0.7 SARIMA / 0.3 XGBoost, MAE
 validation = 614.9) a été testée et **rejetée** : elle fait moins bien sur
 le test (MAE=638.2) que la moyenne simple 50/50 (MAE=628.5 lors du test
-initial) — signe de surapprentissage sur les 96 points de validation
+initial) - signe de surapprentissage sur les 96 points de validation
 disponibles. La moyenne non pondérée est retenue car plus robuste.
 
 **Pistes testées et écartées** (documentées pour éviter de les retenter) :
@@ -79,17 +79,17 @@ Comparaison à des références naïves (aucune modélisation) sur le même test
 
 | Approche | MAE | MAPE |
 |---|---:|---:|
-| Naïf — moyenne du train | 1224.6 | 20.9% |
-| Naïf — valeur de la veille | 770.3 | 15.3% |
-| Naïf — même jour de semaine (semaine précédente) | 1050.4 | 21.7% |
-| **Naïf — moyenne mobile 7 jours (zéro modélisation)** | **647.0** | **13.3%** |
+| Naïf - moyenne du train | 1224.6 | 20.9% |
+| Naïf - valeur de la veille | 770.3 | 15.3% |
+| Naïf - même jour de semaine (semaine précédente) | 1050.4 | 21.7% |
+| **Naïf - moyenne mobile 7 jours (zéro modélisation)** | **647.0** | **13.3%** |
 | **Ensemble SARIMA+XGBoost (résultat final)** | **644.7** | **12.2%** |
 
 Une simple moyenne mobile 7 jours, sans aucune modélisation, obtient un MAE
 quasi identique à l'Ensemble (647.0 vs 644.7, écart de 0.3%). Ceci indique
 que l'essentiel de la variance jour-à-jour du volume (écart-type test =
 1262 dossiers, contre une moyenne de 5207) est **du bruit métier réel**
-non expliqué par le calendrier ni par l'historique propre de la série —
+non expliqué par le calendrier ni par l'historique propre de la série -
 vraisemblablement des campagnes commerciales, événements ponctuels ou
 décisions clients dont aucune trace n'existe dans les 4 fichiers sources
 du projet (aucun calendrier de campagnes, aucun indicateur macro-économique).
@@ -103,7 +103,7 @@ observés dans les données sources.
 ### Piste testée et écartée : un modèle de prévision par service
 
 Le notebook original (`phase3_modelisation_original.ipynb`, Bloc 3A) ne
-prévoit le volume qu'au niveau global (`dataset_journalier.csv`) — jamais
+prévoit le volume qu'au niveau global (`dataset_journalier.csv`) - jamais
 par service, alors même que `dataset_journalier_service.csv` existait déjà
 (généré par le Bloc E.2 du feature engineering). Ce n'est donc pas une
 simplification introduite pendant le portage : le notebook source n'a
@@ -118,10 +118,10 @@ mêmes hyperparamètres que le modèle global retenu (ordre (2,1,2), saison
 | Configuration | MAE (test) | MAPE (test) |
 |---|---:|---:|
 | SARIMA par service (Crédit Immobilier) | 287.8 | 23.8% |
-| Naïf — moyenne mobile 7j (même service) | **234.4** | 23.6% |
+| Naïf - moyenne mobile 7j (même service) | **234.4** | 23.6% |
 
 **Le SARIMA par service fait 22.8% moins bien qu'une simple moyenne
-mobile** — pas juste "pas mieux", nettement pire. Le MAPE (23.8%) est
+mobile** - pas juste "pas mieux", nettement pire. Le MAPE (23.8%) est
 également quasiment le double de celui du modèle global (12.2%) : une
 série par service, avec moins de données et sans l'effet de lissage du
 cumul de plusieurs services, est intrinsèquement plus bruitée et plus
@@ -131,7 +131,7 @@ difficile à modéliser que la série agrégée.
 Réallocation de l'app Dash utilise à la place une projection illustrative
 (prévision globale × part historique de volume de chaque service, ETP
 supposé constant), explicitement présentée comme une extrapolation et non
-une sortie de modèle — cohérent avec le traitement déjà appliqué au
+une sortie de modèle - cohérent avec le traitement déjà appliqué au
 tableau de suggestion de réallocation.
 
 ### Synthèse de la trajectoire d'amélioration
@@ -148,7 +148,7 @@ configuration fixe du notebook original.
 
 ---
 
-## Bloc 3B — Prévision de la charge par ETP (Ridge / ElasticNet / XGBoost)
+## Bloc 3B - Prévision de la charge par ETP (Ridge / ElasticNet / XGBoost)
 
 | Configuration | Modèle | MAE (test) | RMSE (test) | R² (test) |
 |---|---|---:|---:|---:|
@@ -167,7 +167,7 @@ même le XGBoost optimisé retenu en production (11.28).
 Deux causes probables :
 1. Le `GridSearchCV` avec `TimeSeriesSplit` a sélectionné `alpha=50.0` pour
    Ridge (régularisation forte) sur la base des folds d'entraînement, mais
-   ce choix ne généralise pas aussi bien sur la fenêtre de test finale —
+   ce choix ne généralise pas aussi bien sur la fenêtre de test finale -
    signe que la série `charge_par_etp` n'est pas parfaitement stationnaire
    d'une période à l'autre.
 2. Les features cycliques ajoutées (sin/cos) n'apportent pas de gain
@@ -184,14 +184,14 @@ d'expérimentation honnête).
 
 ---
 
-## Bloc 3C — Classification du risque de retard (DecisionTree / RandomForest)
+## Bloc 3C - Classification du risque de retard (DecisionTree / RandomForest)
 
 | Configuration | Modèle | Accuracy (test) | F1 (test) |
 |---|---|---:|---:|
 | Avant (fixe, sans Type_Processus, seuil 0.5) | Decision Tree (max_depth=6, min_leaf=50) | 0.803 | 0.631 |
 | Avant (fixe, sans Type_Processus, seuil 0.5) | Random Forest (n_estim=200, max_depth=10) | 0.830 | 0.655 |
 | **Après (recherche + Type_Processus + seuil ajusté)** | **Decision Tree (retenu, max_depth=4, min_leaf=20)** | **0.849** | **0.666** |
-| Après (recherche + Type_Processus + seuil ajusté) | Random Forest (n_estim=100, max_depth=8) | 0.829 | — |
+| Après (recherche + Type_Processus + seuil ajusté) | Random Forest (n_estim=100, max_depth=8) | 0.829 | - |
 
 **Gain net et net sur ce bloc** : +5.7 points d'accuracy et +3.5 points de F1
 pour le modèle retenu (Decision Tree), grâce à la combinaison recherche
@@ -200,7 +200,7 @@ décision. Le Random Forest, lui, reste quasi stable (0.830 → 0.829).
 
 ---
 
-## Bloc 3D — Détection d'anomalies (Isolation Forest)
+## Bloc 3D - Détection d'anomalies (Isolation Forest)
 
 | Configuration | n_estimators | Taux détection (injection test) | Taux anomalies (global) |
 |---|---:|---:|---:|
@@ -208,7 +208,7 @@ décision. Le Random Forest, lui, reste quasi stable (0.830 → 0.829).
 | **Après (recherche sur validation)** | **100** | **100.0%** | **1.97%** |
 
 Performance strictement équivalente, obtenue avec **deux fois moins d'arbres**
-(100 au lieu de 200) — gain d'efficacité (temps d'entraînement/inférence
+(100 au lieu de 200) - gain d'efficacité (temps d'entraînement/inférence
 divisé par ~2) sans perte de qualité de détection, plutôt qu'un gain de
 performance brute.
 
@@ -218,14 +218,14 @@ performance brute.
 
 | Bloc | Résultat | Gain principal |
 |---|---|---|
-| 3A — Volumes | Amélioration confirmée, plafond réaliste atteint | −43.2% MAE, −12.4 points MAPE (ordre + exogènes + ensemble) ; MAE résiduel (644.7) proche du plancher naïf (647.0), reste de l'erreur non réductible avec les données disponibles |
-| 3B — Charge ETP | **Mitigé** — XGBoost s'améliore (−2.1% MAE) mais reste sous le Ridge d'origine | À retravailler : élargir la comparaison a la config d'origine, ou revoir la grille de recherche Ridge |
-| 3C — Risque retard | Amélioration confirmée | +5.7 points accuracy, +3.5 points F1 (features + seuil) |
-| 3D — Anomalies | Performance égale, efficacité doublée | 2x moins d'arbres pour un taux de détection identique |
+| 3A - Volumes | Amélioration confirmée, plafond réaliste atteint | −43.2% MAE, −12.4 points MAPE (ordre + exogènes + ensemble) ; MAE résiduel (644.7) proche du plancher naïf (647.0), reste de l'erreur non réductible avec les données disponibles |
+| 3B - Charge ETP | **Mitigé** - XGBoost s'améliore (−2.1% MAE) mais reste sous le Ridge d'origine | À retravailler : élargir la comparaison a la config d'origine, ou revoir la grille de recherche Ridge |
+| 3C - Risque retard | Amélioration confirmée | +5.7 points accuracy, +3.5 points F1 (features + seuil) |
+| 3D - Anomalies | Performance égale, efficacité doublée | 2x moins d'arbres pour un taux de détection identique |
 
 Trois blocs sur quatre montrent un gain réel et mesurable, le bloc 3A de
 façon particulièrement nette (−43.2% de MAE). Le bloc 3B est le seul où le
 portage "amélioré" ne surpasse pas la configuration d'origine sur le jeu de
-test — un résultat honnête à assumer dans le mémoire plutôt qu'à dissimuler,
+test - un résultat honnête à assumer dans le mémoire plutôt qu'à dissimuler,
 et une piste d'amélioration explicite pour la suite (comparer systématiquement
 le modèle optimisé à la configuration de référence avant sélection finale).

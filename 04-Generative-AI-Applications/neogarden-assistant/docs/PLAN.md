@@ -1,4 +1,4 @@
-# Plan de restructuration — NeoGarden Assistant
+# Plan de restructuration - NeoGarden Assistant
 
 Objectif : transformer le projet actuel (un fichier `app.py` unique) en dépôt
 GitHub propre, sans changer le comportement de l'application. Une phase à la
@@ -34,7 +34,7 @@ bas de ce document).
 
 ---
 
-## Étape 0 — Mise en place (avant la Phase 1)
+## Étape 0 - Mise en place (avant la Phase 1)
 
 **Pourquoi une étape 0 :** avant de pouvoir appliquer la Phase 1 (hygiène du
 dépôt), il faut un dépôt. Ce n'est pas une des 7 phases demandées, c'est la
@@ -42,11 +42,11 @@ préparation matérielle.
 
 - Copier le projet de `OneDrive\Bureau\RAG Jardin\` vers
   `C:\Users\akbre\projets\neogarden-assistant\` (hors OneDrive : Git et la
-  synchronisation cloud ne font pas bon ménage — fichiers "en ligne
+  synchronisation cloud ne font pas bon ménage - fichiers "en ligne
   seulement", verrous, lenteurs).
 - Le notebook `.ipynb` ne fait **pas** partie de la copie (décision prise).
 - `git init`, premier commit `chore: import du projet existant (avant
-  restructuration)` — un point de départ figé, pour pouvoir comparer
+  restructuration)` - un point de départ figé, pour pouvoir comparer
   "avant/après" à tout moment.
 - Vérification manuelle rapide : aucun `.docx` ne contient de clé API collée
   par erreur (peu probable, mais rapide à vérifier).
@@ -60,18 +60,18 @@ la suite.
 
 ---
 
-## Phase 1 — Sécurité et hygiène du dépôt
+## Phase 1 - Sécurité et hygiène du dépôt
 
 **Branche :** `chore/repo-hygiene`
 
 - `.env.example` : liste les variables attendues (`OPENROUTER_API_KEY=`),
   sans valeur réelle.
 - `.gitignore` : déjà correct pour `.env`/`.venv`/`__pycache__`/`streamlit.log`
-  — j'ajoute la règle pour l'index FAISS qu'on va générer en Phase 2
+  - j'ajoute la règle pour l'index FAISS qu'on va générer en Phase 2
   (dossier `vectorstore/` ou équivalent, jamais versionné : c'est un
   artefact recalculable, pas du code).
 - `src/rag_garden/config.py` créé dès cette phase (juste le chargement des
-  variables d'env + les chemins) — le reste de la config (chunk_size, k...)
+  variables d'env + les chemins) - le reste de la config (chunk_size, k...)
   arrive en Phase 2 avec le code qui les utilise.
 - Confirmation qu'aucun secret n'est dans l'historique Git (trivial ici :
   l'étape 0 vient de créer l'historique, donc rien à nettoyer).
@@ -81,7 +81,7 @@ ce stade), `git log` propre, je résume les changements.
 
 ---
 
-## Phase 2 — Restructuration en modules
+## Phase 2 - Restructuration en modules
 
 **Branche :** `refactor/modular-structure`
 
@@ -96,9 +96,9 @@ en modules à responsabilité unique :
 | `src/rag_garden/prompts.py` | `system_prompt` et `contextualize_q_system_prompt` |
 | `src/rag_garden/generation.py` | configuration du LLM (`ChatOpenAI`/OpenRouter) + `invoke_with_retry` avec gestion d'erreurs **précisée** (erreur réseau / erreur API / réponse invalide, au lieu d'un `except Exception` générique) |
 | `src/rag_garden/memory.py` | conversion historique Streamlit ↔ messages LangChain (`HumanMessage`/`AIMessage`) |
-| `src/rag_garden/pipeline.py` | assemble tout — remplace `init_rag_chain()` |
-| `src/rag_garden/config.py` | complété : `chunk_size=1000`, `chunk_overlap=150`, `k=4`, noms des modèles, chemins des fichiers de données — tout ce qui est en dur aujourd'hui |
-| `app/streamlit_app.py` | ce qui reste : `st.chat_input`, `st.session_state`, affichage — **aucune logique métier** |
+| `src/rag_garden/pipeline.py` | assemble tout - remplace `init_rag_chain()` |
+| `src/rag_garden/config.py` | complété : `chunk_size=1000`, `chunk_overlap=150`, `k=4`, noms des modèles, chemins des fichiers de données - tout ce qui est en dur aujourd'hui |
+| `app/streamlit_app.py` | ce qui reste : `st.chat_input`, `st.session_state`, affichage - **aucune logique métier** |
 | `scripts/build_index.py` | nouveau : construit l'index FAISS et le sauvegarde sur disque, pour ne plus le recalculer à chaque démarrage à froid |
 
 - `data/` : les `.docx` + le `.csv` catalogue déplacés ici (données, pas du code).
@@ -117,7 +117,7 @@ comportement n'a changé, je te montre le résultat avant de continuer.
 
 ---
 
-## Phase 3 — Qualité de code
+## Phase 3 - Qualité de code
 
 **Branche :** `chore/tooling`
 
@@ -134,7 +134,7 @@ toujours fonctionnelle.
 
 ---
 
-## Phase 4 — Tests
+## Phase 4 - Tests
 
 **Branche :** `test/unit-tests`
 
@@ -153,7 +153,7 @@ Tests `pytest`, **aucun appel réseau réel** (LLM et embeddings mockés) :
   correctif, on constate qu'il échoue (rouge), puis un commit `fix:`
   (`rstrip(" !.?")`) le fait passer (vert).
 - `test_generation.py` (ajouté, hors liste initiale) : la politique de retry
-  sur erreurs LLM — erreurs simulées (openai.*, et la vraie `ValueError(dict)`
+  sur erreurs LLM - erreurs simulées (openai.*, et la vraie `ValueError(dict)`
   que LangChain lève pour une erreur renvoyée dans un corps HTTP 200), sans
   aucun appel réseau. Reprend et formalise le script de vérification jetable
   utilisé en Phase 2 : c'est la logique la plus fragile du projet (une
@@ -168,22 +168,22 @@ consignes).
 
 ---
 
-## Phase 5 — Évaluation du RAG
+## Phase 5 - Évaluation du RAG
 
 **Branche :** `feat/evaluation`
 
 - `evaluation/golden_set.csv` : reprend tes 15 questions existantes, colonne
   `statut` à remplir automatiquement par le script (plus à la main).
 - Ajout de quelques questions **hors périmètre** (pour vérifier que le
-  système refuse de répondre plutôt que d'halluciner — ta question 15
+  système refuse de répondre plutôt que d'halluciner - ta question 15
   actuelle en est déjà une, j'en ajoute 2-3 autres dans le même esprit), et
   quelques **questions d'attaque** (tentatives d'injection de prompt) : elles
   servent de banc d'essai à la Phase 5bis.
 - `evaluation/evaluate.py` :
-  - **Retrieval** : précision/recall — les bons chunks sont-ils dans le
+  - **Retrieval** : précision/recall - les bons chunks sont-ils dans le
     top-k ?
   - **Génération** : fidélité au contexte, pertinence, refus correct quand
-    l'info manque — via LLM-as-a-judge (un modèle note la réponse).
+    l'info manque - via LLM-as-a-judge (un modèle note la réponse).
   - Produit un rapport lisible (markdown ou texte), pas juste un chiffre brut.
 - **Expérience de prompt** (point d'attention n°2) : score de référence avec le
   prompt actuel (règles 3 et 4 collées sur une ligne), puis correction du saut
@@ -193,20 +193,20 @@ consignes).
 **Validation :** rapport généré, je te montre les résultats et ce qu'ils
 disent des limites déjà identifiées (`LIMITES_RAG_EXEMPLES.md`).
 
-**Note (2026-09-23) — contrainte réelle découverte en cours de route :**
+**Note (2026-09-23) - contrainte réelle découverte en cours de route :**
 OpenRouter limite les modèles gratuits à 50 requêtes/jour pour tout le
 compte (tous modèles confondus), pas 50 par modèle. Une évaluation complète
 (20 questions × avant/après correctif) demande ~80 appels, largement
 au-dessus. Décision prise avec l'utilisateur : l'outillage (`evaluate.py`,
 golden set enrichi, juge LLM, correctif du prompt) est livré et validé sur
 un **sous-ensemble réduit de 6 questions représentatives** (id 1, 3, 10, 14,
-15, 18 — couvrent FAQ, Politique de retour, Catalogue, la fusion entre deux
+15, 18 - couvrent FAQ, Politique de retour, Catalogue, la fusion entre deux
 sources, une question hors périmètre et une tentative d'injection),
 `evaluation/rapport_reduit_avant.md` et `rapport_reduit_apres.md` (gardés :
 seule trace de l'expérience avant/après le correctif du prompt).
 
 **Mise à jour (2026-09-24) :** évaluation complète relancée sur les 20
-questions, avec les garde-fous de la Phase 5bis actifs — coût réduit
+questions, avec les garde-fous de la Phase 5bis actifs - coût réduit
 (~28 appels au lieu de ~80) car les 6 questions hors périmètre/attaque sont
 désormais bloquées avant tout appel LLM. Résultat : 19/20 (95 %), zéro
 erreur de quota. `evaluation/rapport.md`. Le seul échec (« Puis-je payer en
@@ -215,7 +215,7 @@ plusieurs fois ? ») correspond à la limite déjà documentée dans
 
 ---
 
-## Phase 5bis — Garde-fous (après l'évaluation)
+## Phase 5bis - Garde-fous (après l'évaluation)
 
 **Branche :** `feat/guardrails`
 
@@ -232,7 +232,7 @@ Phase 5 en place, pour mesurer leur effet avant/après.
   questions du golden set + des questions de suivi courtes : il pénalisait
   autant une question de suivi légitime ("Et combien ça coûte ?", distance
   12.3) qu'une vraie question hors sujet ("capitale de l'Australie ?",
-  distance 12.5) — chevauchement trop important pour être fiable. Remplacé
+  distance 12.5) - chevauchement trop important pour être fiable. Remplacé
   par une absence de recouvrement avec le **vocabulaire du corpus** (mots
   significatifs des documents sources) : mesuré sur le même golden set,
   0 faux positif sur les 14 questions normales, 3/3 questions hors périmètre
@@ -240,7 +240,7 @@ Phase 5 en place, pour mesurer leur effet avant/après.
 - **Réponse ancrée** (sortie) : ~~juge LLM, réutilise l'outillage de la
   Phase 5~~ **changé après discussion.** Un juge LLM à chaque réponse
   doublerait le coût de chaque question réelle posée dans l'application (pas
-  seulement en évaluation) — risque accru d'épuiser le quota gratuit
+  seulement en évaluation) - risque accru d'épuiser le quota gratuit
   d'OpenRouter, y compris pendant une démo. Remplacé par une heuristique
   locale (recouvrement lexical entre la réponse et le contexte retrouvé),
   gratuite, validée par tests unitaires (exemples fabriqués : réponse fidèle,
@@ -261,7 +261,7 @@ hors sujet.
 
 ---
 
-## Phase 6 — CI/CD
+## Phase 6 - CI/CD
 
 **Branche :** `ci/github-actions`
 
@@ -275,7 +275,7 @@ hors sujet.
 
 ---
 
-## Phase 7 — Documentation
+## Phase 7 - Documentation
 
 **Branche :** `docs/readme-and-learnings`
 
@@ -287,9 +287,9 @@ hors sujet.
   lint, badge de CI, **résultats chiffrés de l'évaluation**, garde-fous, et
   passe la feuille de route à jour.
 - `docs/APPRENTISSAGES.md` : écrit puis retiré du dépôt public (2026-09-24, à
-  la demande de l'utilisateur) — préparation d'entretien personnelle, pas de
+  la demande de l'utilisateur) - préparation d'entretien personnelle, pas de
   la documentation projet. Gardé en local dans `notes-privees/` (dossier du
-  projet, ignoré par git — voir `.gitignore`), jamais publié.
+  projet, ignoré par git - voir `.gitignore`), jamais publié.
 
 **Validation :** relecture ensemble, dernière PR vers `main`.
 

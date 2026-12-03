@@ -1,14 +1,35 @@
-# Data-Science
+# Portfolio Data Science de Koffi Brejnev AKOUMANI
 
-Notebooks et projets couvrant Machine Learning, Deep Learning, NLP, IA générative et fine-tuning de LLM.
+Data Scientist, diplômé d'un Mastère Data & Intelligence Artificielle (Bac+5). Projets menés de bout en bout,
+de la donnée brute au modèle déployé, avec CI/CD, tests et documentation des limites.
 
-## Sommaire
+[LinkedIn](https://www.linkedin.com/in/akbrejnev) · [Profil GitHub](https://github.com/akbrejnev200-rgb)
+
+## Projets phares
+
+| Projet | Ce qu'il montre | Stack | Démo |
+|---|---|---|---|
+| [**Détection AML - MLOps sur Vertex AI**](06-MLOps-Vertex-AI) | Scoring de risque de blanchiment sur données très déséquilibrées (0,75 % des comptes étiquetés suspects), pipeline Vertex AI avec enregistrement conditionnel au Model Registry, CI/CD GitHub Actions sans secret stocké, Model Card | GCP (BigQuery, Vertex AI, Cloud Run), XGBoost, FastAPI, Docker | [Ouvrir](https://aml-suspect-scoring-demo-69646548838.us-central1.run.app) |
+| [**NeoGarden Assistant - RAG**](04-Generative-AI-Applications/neogarden-assistant) | Assistant conversationnel qui cite ses sources et refuse quand l'information manque, garde-fous anti-injection, évaluation LLM-as-a-judge, tests unitaires en CI | LangChain, FAISS, CamemBERT, OpenRouter, pytest | - |
+| [**Pilotage prédictif de la performance opérationnelle**](01-Machine-Learning/pilotage-predictif-sg) | Projet de mémoire : prévision des volumes, charge par ETP, risque de retard et détection d'anomalies, pipeline PostgreSQL bronze → silver → gold, app Dash. *Données 100 % synthétiques.* | PostgreSQL, SARIMAX, XGBoost, Isolation Forest, SHAP, Dash | [Ouvrir](https://pilotage-predictif-sg.onrender.com) |
+
+## Autres projets
+
+| Projet | Domaine | Stack | Démo |
+|---|---|---|---|
+| [PlantGuard AI](https://github.com/akbrejnev200-rgb/plantguard-ai) | Vision : détection de maladies des plantes (EfficientNetB0, transfer learning) | TensorFlow, Streamlit | [Ouvrir](https://plantguard-ai-1.streamlit.app/) |
+| [Banking77 Intent Router](https://github.com/akbrejnev200-rgb/banking77-intent-router) | NLP : classification de 77 intentions clients bancaires | scikit-learn, NLTK, Streamlit | [Ouvrir](https://banking77-intent-router-mgkdtpmzzvkqmjldzbnnpt.streamlit.app/) |
+| [Flight Delay](https://github.com/akbrejnev200-rgb/flight-delay-app) | Prédiction et analyse des retards aériens US | scikit-learn, Streamlit | [Ouvrir](https://flight-delay-app-xrr9auhhzwalgp66xvwabt.streamlit.app/) |
+| [Loan Approval](https://github.com/akbrejnev200-rgb/loan-approval-app) | Scoring d'octroi de prêt | scikit-learn, Streamlit | [Ouvrir](https://loan-approval-app-txp6suqmdfpxuuqkmspb9s.streamlit.app/) |
+
+## Organisation du dépôt
 
 | Dossier | Contenu |
 |---|---|
-| [01-Machine-Learning](01-Machine-Learning) | Concepts et algorithmes ML fondamentaux |
-| [02-Deep-Learning](02-Deep-Learning) | Réseaux de neurones, implémentations deep learning |
-| [03-NLP-and-Transformers](03-NLP-and-Transformers) | NLP et modèles Transformers |
-| [04-Generative-AI-Applications](04-Generative-AI-Applications) | Applications pratiques de l'IA générative |
-| [05-LLM-Fine-Tuning](05-LLM-Fine-Tuning) | Fine-tuning de LLM |
-| [**06-MLOps-Vertex-AI**](06-MLOps-Vertex-AI) | **Projet complet** : détection AML (blanchiment d'argent) de bout en bout sur Google Cloud — pipeline d'entraînement conteneurisé, orchestration Vertex AI Pipelines, Model Registry, scoring par lots, app de démo déployée. **[Démo en ligne →](https://aml-suspect-scoring-demo-69646548838.us-central1.run.app)** |
+| [01-Machine-Learning](01-Machine-Learning) | Données tabulaires, séries temporelles, classification |
+| [02-Deep-Learning](02-Deep-Learning) | Vision par ordinateur |
+| [03-NLP-and-Transformers](03-NLP-and-Transformers) | Classification de texte |
+| [04-Generative-AI-Applications](04-Generative-AI-Applications) | RAG et applications LLM |
+| [06-MLOps-Vertex-AI](06-MLOps-Vertex-AI) | Industrialisation sur Google Cloud |
+
+Les projets PlantGuard, Banking77, Flight Delay et Loan Approval sont dans leurs propres dépôts (liens ci-dessus).
