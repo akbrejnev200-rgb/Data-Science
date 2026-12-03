@@ -22,6 +22,12 @@ de la donnée brute au modèle déployé, avec CI/CD, tests et documentation des
 | [Flight Delay](https://github.com/akbrejnev200-rgb/flight-delay-app) | Prédiction et analyse des retards aériens US | scikit-learn, Streamlit | [Ouvrir](https://flight-delay-app-xrr9auhhzwalgp66xvwabt.streamlit.app/) |
 | [Loan Approval](https://github.com/akbrejnev200-rgb/loan-approval-app) | Scoring d'octroi de prêt | scikit-learn, Streamlit | [Ouvrir](https://loan-approval-app-txp6suqmdfpxuuqkmspb9s.streamlit.app/) |
 
+## Projet d'équipe
+
+| Projet | Description | Ma contribution |
+|---|---|---|
+| [KYC AI Solutions](https://github.com/lvt1959/KYC_AI_Solutions) | Pipeline de vérification d'identité bancaire en 4 personnes : cadrage et classification du document, détection de 33 champs (YOLO11), lecture de la date d'expiration (docTR), comparaison de visages, rapport final par LLM, application Streamlit | Conception et prototype de la comparaison selfie / photo d'identité (YOLO + ArcFace) et de la génération du rapport KYC par LLM (OpenRouter) |
+
 ## Organisation du dépôt
 
 | Dossier | Contenu |
